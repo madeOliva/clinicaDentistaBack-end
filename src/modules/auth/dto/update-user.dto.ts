@@ -65,4 +65,12 @@ export class UpdateUserDto {
   @ArrayUnique()
   @IsEnum(Modulo, { each: true })
   permisos?: Modulo[];
+
+  @ApiPropertyOptional({
+    enum: [Role.USER, Role.ADMIN],
+    example: Role.USER,
+  })
+  @IsOptional()
+  @IsEnum(Role)
+  role?: Role;
 }

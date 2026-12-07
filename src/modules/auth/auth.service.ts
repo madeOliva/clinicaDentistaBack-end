@@ -42,20 +42,16 @@ export class AuthService {
 
     if (existingUser) {
       if (existingUser.nombre === nombre) {
-        throw new ConflictException(
-          'El nombre de usuario ya está registrado',
-        );
+        throw new ConflictException('El nombre de usuario ya est? registrado');
       }
-
-      throw new ConflictException(
-        'El teléfono ya está registrado',
-      );
+      if (existingUser.telefono === telefono) {
+        throw new ConflictException('El tel?fono ya est? registrado');
+      }
+      throw new ConflictException('El nombre de usuario o el tel?fono ya est? registrado');
     }
 
-    const hashedPassword = await bcrypt.hash(
-      dto.password,
-      12,
-    );
+    const hashedPassword = await bcrypt.hash(dto.password, 12);
+    const role = dto.role === Role.ADMIN ? Role.ADMIN : Role.USER;
 
     try {
       const role = dto.role ?? Role.USER;
@@ -65,6 +61,7 @@ export class AuthService {
         password: hashedPassword,
         role,
         permisos: role === Role.ADMIN ? [] : (dto.permisos ?? []),
+
       });
 
       const user = created.toObject();
@@ -79,17 +76,19 @@ export class AuthService {
         typeof error === 'object' &&
         error !== null &&
         'code' in error &&
-        error.code === 11000
+        (error as { code: number }).code === 11000
       ) {
-        throw new ConflictException(
-          'El nombre de usuario o teléfono ya está registrado',
-        );
+        const key =
+          'keyPattern' in error && typeof (error as { keyPattern: unknown }).keyPattern === 'object' && (error as { keyPattern: unknown }).keyPattern
+            ? Object.keys((error as { keyPattern: Record<string, unknown> }).keyPattern)[0]
+            : undefined;
+        if (key === 'nombre') throw new ConflictException('El nombre de usuario ya est? registrado');
+        if (key === 'telefono') throw new ConflictException('El tel?fono ya est? registrado');
+        throw new ConflictException('El nombre de usuario o el tel?fono ya est? registrado');
       }
-
       throw error;
     }
   }
-
   // ==========================================
   // INICIAR SESIÓN
   // ==========================================
@@ -192,6 +191,7 @@ export class AuthService {
       password?: string;
       role?: Role;
       permisos?: Modulo[];
+      role?: Role;
     } = {};
 
     if (dto.nombre !== undefined) {
@@ -229,6 +229,10 @@ export class AuthService {
       datosActualizar.permisos = rolFinal === Role.ADMIN ? [] : dto.permisos;
     }
 
+    if (dto.role !== undefined) {
+      datosActualizar.role = dto.role === Role.ADMIN ? Role.ADMIN : Role.USER;
+    }
+
     if (Object.keys(datosActualizar).length === 0) {
       throw new BadRequestException(
         'Debes proporcionar al menos un dato para actualizar',
@@ -263,11 +267,15 @@ export class AuthService {
         typeof error === 'object' &&
         error !== null &&
         'code' in error &&
-        error.code === 11000
+        (error as { code: number }).code === 11000
       ) {
-        throw new ConflictException(
-          'El nombre de usuario o teléfono ya está registrado',
-        );
+        const key =
+          'keyPattern' in error && typeof (error as { keyPattern: unknown }).keyPattern === 'object' && (error as { keyPattern: unknown }).keyPattern
+            ? Object.keys((error as { keyPattern: Record<string, unknown> }).keyPattern)[0]
+            : undefined;
+        if (key === 'nombre') throw new ConflictException('El nombre de usuario ya est? registrado');
+        if (key === 'telefono') throw new ConflictException('El tel?fono ya est? registrado');
+        throw new ConflictException('El nombre de usuario o el tel?fono ya est? registrado');
       }
 
       throw error;
