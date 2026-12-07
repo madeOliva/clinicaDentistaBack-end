@@ -191,7 +191,6 @@ export class AuthService {
       password?: string;
       role?: Role;
       permisos?: Modulo[];
-      role?: Role;
     } = {};
 
     if (dto.nombre !== undefined) {
