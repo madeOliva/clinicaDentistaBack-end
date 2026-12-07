@@ -78,6 +78,7 @@ export class ServiciosService {
   async findAll(): Promise<Servicios[]> {
     return this.serviciosModel
       .find()
+      .populate('monedaServicio', 'tipoMoneda')
       .populate(
         'materiales.producto',
         'nombre codigo unidadMedida precioCompra stock activo',
@@ -90,6 +91,7 @@ export class ServiciosService {
   async findOne(id: string): Promise<Servicios> {
     const ser = await this.serviciosModel
       .findById(id)
+      .populate('monedaServicio', 'tipoMoneda')
       .populate(
         'materiales.producto',
         'nombre codigo unidadMedida precioCompra stock activo',
@@ -128,6 +130,7 @@ export class ServiciosService {
           runValidators: true,
         },
       )
+      .populate('monedaServicio', 'tipoMoneda')
       .populate(
         'materiales.producto',
         'nombre codigo unidadMedida precioCompra stock activo',
