@@ -12,6 +12,7 @@ import {
 import { Transform } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Modulo } from '../enums/modulo.enum';
+import { Role } from '../enums/role.enum';
 
 export class UpdateUserDto {
   @ApiPropertyOptional({ example: 'usuario02' })
@@ -32,7 +33,7 @@ export class UpdateUserDto {
   @IsString()
   @IsNotEmpty()
   @Matches(/^[0-9+\s-]+$/, {
-    message: 'El teléfono solo debe contener números',
+    message: 'El telǸfono solo debe contener nǧmeros',
   })
   telefono?: string;
 
@@ -45,6 +46,14 @@ export class UpdateUserDto {
   @IsNotEmpty()
   @MinLength(8)
   password?: string;
+
+  @ApiPropertyOptional({
+    enum: Role,
+    example: Role.USER,
+  })
+  @IsOptional()
+  @IsEnum(Role)
+  role?: Role;
 
   @ApiPropertyOptional({
     enum: Modulo,

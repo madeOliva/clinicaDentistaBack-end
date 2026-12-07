@@ -58,12 +58,13 @@ export class AuthService {
     );
 
     try {
+      const role = dto.role ?? Role.USER;
       const created = await this.userModel.create({
         nombre,
         telefono,
         password: hashedPassword,
-        role: Role.USER,
-        permisos: dto.permisos ?? [],
+        role,
+        permisos: role === Role.ADMIN ? [] : (dto.permisos ?? []),
       });
 
       const user = created.toObject();
@@ -189,6 +190,7 @@ export class AuthService {
       nombre?: string;
       telefono?: string;
       password?: string;
+      role?: Role;
       permisos?: Modulo[];
     } = {};
 
@@ -207,8 +209,24 @@ export class AuthService {
       );
     }
 
+    if (dto.role !== undefined) {
+      if (user.role === Role.ADMIN && dto.role !== Role.ADMIN) {
+        const admins = await this.userModel.countDocuments({ role: Role.ADMIN }).exec();
+        if (admins <= 1) {
+          throw new BadRequestException(
+            'No se puede cambiar el rol del último administrador',
+          );
+        }
+      }
+      datosActualizar.role = dto.role;
+      if (dto.role === Role.ADMIN) {
+        datosActualizar.permisos = [];
+      }
+    }
+
     if (dto.permisos !== undefined) {
-      datosActualizar.permisos = dto.permisos;
+      const rolFinal = datosActualizar.role ?? user.role;
+      datosActualizar.permisos = rolFinal === Role.ADMIN ? [] : dto.permisos;
     }
 
     if (Object.keys(datosActualizar).length === 0) {
