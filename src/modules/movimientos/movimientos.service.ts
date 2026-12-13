@@ -241,4 +241,24 @@ export class MovimientosService {
 
     return movimiento
   }
+
+  async remove(id: string) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException(
+        'El ID del movimiento no es válido',
+      )
+    }
+
+    const movimiento = await this.movimientosModel
+      .findByIdAndDelete(id)
+      .exec()
+
+    if (!movimiento) {
+      throw new NotFoundException(
+        'El movimiento no existe',
+      )
+    }
+
+    return { eliminado: true }
+  }
 }

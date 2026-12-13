@@ -4,6 +4,7 @@ import {
   Get,
   Post,
   Patch,
+  Delete,
   Body,
   Param,
   Query,
@@ -87,5 +88,21 @@ export class MovimientosController {
     @Body() dto: UpdateMovimientoDto,
   ) {
     return this.movimientosService.update(id, dto)
+  }
+
+  @Delete(':id')
+  @ApiOperation({
+    summary: 'Eliminar un movimiento',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Movimiento eliminado correctamente',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Movimiento no encontrado',
+  })
+  remove(@Param('id') id: string) {
+    return this.movimientosService.remove(id)
   }
 }
