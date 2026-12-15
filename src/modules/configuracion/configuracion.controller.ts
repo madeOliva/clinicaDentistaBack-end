@@ -10,7 +10,6 @@ import { ModulePermissionsGuard } from '../auth/guards/module-permissions.guard'
 
 @ApiTags('configuracion')
 @Controller('configuracion')
-@UseGuards(JwtAuthGuard, ModulePermissionsGuard)
 @RequireModule(Modulo.CONFIGURACION)
 export class ConfiguracionController {
   constructor(private readonly configuracionService: ConfiguracionService) {}

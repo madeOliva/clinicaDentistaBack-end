@@ -11,7 +11,6 @@ import { ModulePermissionsGuard } from '../auth/guards/module-permissions.guard'
 
 @ApiTags('Moneda')
 @Controller('moneda')
-@UseGuards(JwtAuthGuard, ModulePermissionsGuard)
 @RequireModule(Modulo.MONEDAS)
 export class MonedaController {
   constructor(private readonly monedaService: MonedaService) { }
