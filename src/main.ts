@@ -15,10 +15,19 @@ async function bootstrap() {
   );
 
   // Configuracion de CORS para permitir solicitudes desde el frontend
+  const corsOrigins = (process.env.CORS_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
   app.enableCors({
     origin: (origin, callback) => {
-      // Permite cualquier origen local en desarrollo (localhost/127.0.0.1 con cualquier puerto)
-      if (!origin || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+      const isLocal =
+        !!origin && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+      const isAllowed = !!origin && corsOrigins.includes(origin);
+
+      // Sin origin (health checks/server-to-server) o origen permitido
+      if (!origin || isLocal || isAllowed) {
         callback(null, true);
       } else {
         callback(new Error('Origen no permitido por CORS'));
