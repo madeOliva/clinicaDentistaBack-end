@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+﻿import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ConfiguracionService } from './configuracion.service';
 import { CreateConfiguracionDto } from './dto/create-configuracion.dto';
 import { UpdateConfiguracionDto } from './dto/update-configuracion.dto';
@@ -10,18 +10,20 @@ import { ModulePermissionsGuard } from '../auth/guards/module-permissions.guard'
 
 @ApiTags('configuracion')
 @Controller('configuracion')
-@RequireModule(Modulo.CONFIGURACION)
 export class ConfiguracionController {
   constructor(private readonly configuracionService: ConfiguracionService) {}
 
-  @ApiOperation({ summary: 'Obtener la configuración general del sitio' })
+  @ApiOperation({ summary: 'Obtener la configuracion general del sitio' })
   @ApiResponse({ status: 200, type: CreateConfiguracionDto })
   @Get()
   obtener() {
     return this.configuracionService.encontrar();
   }
 
-  @ApiOperation({ summary: 'Actualizar la configuración general del sitio' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, ModulePermissionsGuard)
+  @RequireModule(Modulo.CONFIGURACION)
+  @ApiOperation({ summary: 'Actualizar la configuracion general del sitio' })
   @ApiResponse({ status: 200, type: CreateConfiguracionDto })
   @Patch()
   actualizar(@Body() dto: UpdateConfiguracionDto) {

@@ -3,7 +3,7 @@ import { ClienteService } from './cliente.service';
 import { CreateClienteDto } from './dto/create-cliente.dto';
 import { UpdateClienteDto } from './dto/update-cliente.dto';
 import { CiParamDto } from './dto/ci-param.dto';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { RequireModule } from '../auth/decorators/module-permissions.decorator';
 import { Modulo } from '../auth/enums/modulo.enum';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -12,8 +12,6 @@ import { ModulePermissionsGuard } from '../auth/guards/module-permissions.guard'
 
 @ApiTags('Cliente')
 @Controller('cliente')
-@UseGuards(JwtAuthGuard, ModulePermissionsGuard)
-@RequireModule(Modulo.CLIENTES)
 export class ClienteController {
   constructor(private readonly clienteService: ClienteService) { }
 
@@ -26,6 +24,9 @@ export class ClienteController {
   }
 
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, ModulePermissionsGuard)
+  @RequireModule(Modulo.CLIENTES)
   @ApiOperation({ summary: 'Obtener todos los clientes' })
   @ApiResponse({ status: 201, description: 'Clientes obtenidos con exito' })
   @ApiResponse({ status: 400, description: 'Bad request' })
@@ -42,6 +43,9 @@ export class ClienteController {
     return this.clienteService.findByCi(params.ci);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, ModulePermissionsGuard)
+  @RequireModule(Modulo.CLIENTES)
   @ApiOperation({ summary: 'Obtener un cliente' })
   @ApiResponse({ status: 201, description: 'Cliente obtenido con exito' })
   @ApiResponse({ status: 400, description: 'Bad request' })
@@ -50,6 +54,9 @@ export class ClienteController {
     return this.clienteService.findOne(id);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, ModulePermissionsGuard)
+  @RequireModule(Modulo.CLIENTES)
   @ApiOperation({ summary: 'Modificar un cliente' })
   @ApiResponse({ status: 201, description: 'Cliente modificado con exito' })
   @ApiResponse({ status: 400, description: 'Bad request' })
@@ -58,6 +65,9 @@ export class ClienteController {
     return this.clienteService.update(id, updateClienteDto);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, ModulePermissionsGuard)
+  @RequireModule(Modulo.CLIENTES)
   @ApiOperation({ summary: 'Eliminar un cliente' })
   @ApiResponse({ status: 201, description: 'Cliente eliminado con exito' })
   @ApiResponse({ status: 400, description: 'Bad request' })
