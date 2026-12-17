@@ -5,6 +5,7 @@ import { MongooseModule } from '@nestjs/mongoose'
 import { ProductosController } from './productos.controller'
 import { ProductosService } from './productos.service'
 import { Productos, ProductosSchema } from './schema/productos.schema'
+import { ComprasModule } from '../compras/compras.module'
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { Productos, ProductosSchema } from './schema/productos.schema'
         schema: ProductosSchema,
       },
     ]),
+    ComprasModule,
   ],
   controllers: [ProductosController],
   providers: [ProductosService],

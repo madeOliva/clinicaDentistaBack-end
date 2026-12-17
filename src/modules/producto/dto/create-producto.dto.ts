@@ -2,6 +2,7 @@
 import {
   IsBoolean,
   IsInt,
+  IsMongoId,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -66,4 +67,13 @@ export class CreateProductoDto {
   @IsBoolean()
   @IsOptional()
   activo?: boolean
+
+  @ApiPropertyOptional({
+    example: '66f123456789abcdef123457',
+    description:
+      'Moneda de la compra que se registra cuando el stock inicial es mayor que cero',
+  })
+  @IsMongoId()
+  @IsOptional()
+  monedaId?: string
 }
