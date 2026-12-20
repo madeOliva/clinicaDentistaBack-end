@@ -495,12 +495,6 @@ export class CitaService {
       )
     }
 
-    if (cita.estadoAtencion === EstadoAtencion.REALIZADA) {
-      throw new BadRequestException(
-        'No puedes eliminar una cita realizada porque contiene un historial de consumo',
-      )
-    }
-
     await this.citaModel.findByIdAndDelete(id).exec()
   }
 }
