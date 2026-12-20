@@ -19,6 +19,7 @@ import {
 } from './schema/cita.schema'
 
 import { ConfiguracionService } from '../configuracion/configuracion.service'
+import { FinanzasService } from '../finanzas/finanzas.service'
 import { Servicios } from '../servicios/schema/servicios.schema'
 import { Productos } from '../producto/schema/productos.schema'
 
@@ -35,6 +36,8 @@ export class CitaService {
     private readonly productosModel: Model<Productos>,
 
     private readonly configuracionService: ConfiguracionService,
+
+    private readonly finanzasService: FinanzasService,
   ) {}
 
   // Crear una cita
@@ -451,6 +454,7 @@ export class CitaService {
       .exec()
 
     if (cita) {
+      await this.finanzasService.registrarIngresoDeCita(cita)
       return cita
     }
 
@@ -496,5 +500,6 @@ export class CitaService {
     }
 
     await this.citaModel.findByIdAndDelete(id).exec()
+    await this.finanzasService.marcarOrigenEliminado('cita', id)
   }
 }

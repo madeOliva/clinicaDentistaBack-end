@@ -7,6 +7,7 @@ import { CitaController } from './cita.controller'
 
 
 import { ConfiguracionModule } from '../configuracion/configuracion.module'
+import { FinanzasModule } from '../finanzas/finanzas.module'
 import { Productos, ProductosSchema } from '../producto/schema/productos.schema'
 import { Servicios, ServiciosSchema } from '../servicios/schema/servicios.schema'
 import { Cita, CitaSchema } from './schema/cita.schema'
@@ -28,6 +29,7 @@ import { Cita, CitaSchema } from './schema/cita.schema'
       },
     ]),
     ConfiguracionModule,
+    FinanzasModule,
   ],
   controllers: [CitaController],
   providers: [CitaService],

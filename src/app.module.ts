@@ -14,6 +14,7 @@ import { ProductosModule } from './modules/producto/productos.module';
 import { CategoriasModule } from './modules/categoria/categoria.module';
 import { MovimientosModule } from './modules/movimientos/movimientos.module';
 import { ComprasModule } from './modules/compras/compras.module';
+import { FinanzasModule } from './modules/finanzas/finanzas.module';
 
 
 @Module({
@@ -38,6 +39,7 @@ import { ComprasModule } from './modules/compras/compras.module';
     DiasInhabilitadosModule,
     ProductosModule,
     MovimientosModule,
+    FinanzasModule,
   ],
   controllers: [AppController],
   providers: [AppService],

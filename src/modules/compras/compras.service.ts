@@ -7,10 +7,11 @@ import {
 import { InjectModel } from '@nestjs/mongoose'
 import { Model, Types } from 'mongoose'
 import { Moneda } from '../moneda/schema/moneda.schema'
+import { FinanzasService } from '../finanzas/finanzas.service'
 import { Productos } from '../producto/schema/productos.schema'
 import { CreateCompraDto } from './dto/create-compras.dto'
 import { UpdateCompraDto } from './dto/update-compras.dto'
-import { Compra } from './schema/compras.schema'
+import { Compra, CompraDocument } from './schema/compras.schema'
 
 @Injectable()
 export class ComprasService {
@@ -23,6 +24,8 @@ export class ComprasService {
 
     @InjectModel(Moneda.name)
     private readonly monedaModel: Model<Moneda>,
+
+    private readonly finanzasService: FinanzasService,
   ) {}
 
   private validarProductoId(productoId: string) {
@@ -126,12 +129,14 @@ export class ComprasService {
     this.validarCantidad(cantidad)
     this.validarPrecioUnitario(precioUnitario)
 
-    await this.obtenerProducto(productoId)
+    const producto = await this.obtenerProducto(productoId)
     const moneda = await this.obtenerMoneda(monedaId)
 
     const total = cantidad * precioUnitario
 
     await this.ajustarStock(productoId, cantidad)
+
+    let compraGuardada: CompraDocument
 
     try {
       const nuevaCompra = new this.comprasModel({
@@ -146,7 +151,7 @@ export class ComprasService {
         observaciones: observaciones ?? '',
       })
 
-      return await nuevaCompra.save()
+      compraGuardada = await nuevaCompra.save()
     } catch (error) {
       // Si falla el registro de la compra, revertimos el stock.
       await this.productosModel
@@ -155,6 +160,13 @@ export class ComprasService {
 
       throw error
     }
+
+    await this.finanzasService.registrarGastoDeCompra(
+      compraGuardada,
+      producto.nombre,
+    )
+
+    return compraGuardada
   }
 
   // Obtener todas las compras
@@ -212,7 +224,7 @@ export class ComprasService {
       updateCompraDto.precioUnitario ?? compraActual.precioUnitario
     this.validarPrecioUnitario(precioUnitarioNuevo)
 
-    await this.obtenerProducto(productoNuevoId)
+    const productoNuevo = await this.obtenerProducto(productoNuevoId)
 
     const monedaIdNueva =
       updateCompraDto.monedaId ??
@@ -225,6 +237,7 @@ export class ComprasService {
     const cambioProducto = productoAnteriorId !== productoNuevoId
 
     const stockAplicado: { productoId: string; delta: number }[] = []
+    let compraActualizada: CompraDocument | null = null
 
     try {
       if (cambioProducto) {
@@ -244,7 +257,7 @@ export class ComprasService {
         }
       }
 
-      const compraActualizada = await this.comprasModel
+      compraActualizada = await this.comprasModel
         .findByIdAndUpdate(
           id,
           {
@@ -273,8 +286,6 @@ export class ComprasService {
       if (!compraActualizada) {
         throw new NotFoundException('No se pudo actualizar la compra')
       }
-
-      return compraActualizada
     } catch (error) {
       // Revertir ajustes de stock aplicados si falla la actualización.
       for (const ajuste of [...stockAplicado].reverse()) {
@@ -287,6 +298,13 @@ export class ComprasService {
 
       throw error
     }
+
+    await this.finanzasService.registrarGastoDeCompra(
+      compraActualizada,
+      productoNuevo.nombre,
+    )
+
+    return compraActualizada
   }
 
   // Eliminar una compra y revertir el stock asociado
@@ -307,6 +325,7 @@ export class ComprasService {
 
     await this.ajustarStock(productoId, -compra.cantidad)
     await this.comprasModel.findByIdAndDelete(id).exec()
+    await this.finanzasService.marcarOrigenEliminado('compra', id)
 
     return { mensaje: 'Compra eliminada correctamente' }
   }
